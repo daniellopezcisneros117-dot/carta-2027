@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Fátima — Año Nuevo 2027</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografías elegantes: Lora (carta), Playfair Display (títulos), Great Vibes (firma), Inter (interfaz) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-midnight: #0c0f1d;
+      --bg-indigo: #161932;
+      --bg-wine: #2a111a;
+      --gold: #e6c67e;
+      --gold-soft: #d5b268;
+      --cream: #f8f1e3;
+      --ink: #2c221b;
+      --wax-red: #8b1e24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f6efe2;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(230, 198, 126, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 84%, rgba(139, 30, 36, 0.30), transparent 52%),
+        linear-gradient(155deg, var(--bg-midnight) 0%, var(--bg-indigo) 50%, var(--bg-wine) 100%);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    #starsCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .font-serif-letter {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-signature {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    /* Transiciones entre las 4 etapas */
+    .stage-panel {
+      position: relative;
+      z-index: 10;
+      display: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+    }
+
+    .stage-panel.is-active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-panel.is-shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Tarjetas del contador */
+    .time-card {
+      background: linear-gradient(180deg, rgba(255, 250, 238, 0.09) 0%, rgba(255, 245, 224, 0.03) 100%);
+      border: 1px solid rgba(230, 198, 126, 0.28);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 248, 225, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 16px;
+    }
+
+    /* Animaciones de latido y sacudida */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.045); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.03); }
+      70% { transform: scale(1); }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px) rotate(-1.5deg); }
+      36% { transform: translateX(10px) rotate(1.5deg); }
+      54% { transform: translateX(-7px) rotate(-1deg); }
+      72% { transform: translateX(7px) rotate(1deg); }
+      88% { transform: translateX(-3px); }
+    }
+
+    .heart-lock-wrap {
+      animation: heartbeat 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 18px 34px rgba(139, 30, 36, 0.42));
+      transition: transform 0.5s ease;
+    }
+
+    .heart-lock-wrap.is-shaking,
+    .quiz-option.is-shaking {
+      animation: shakeError 0.48s ease-in-out;
+    }
+
+    .heart-lock-wrap.is-unlocked .shackle {
+      transform: translateY(-10px) rotate(-14deg);
+      transform-origin: 64px 74px;
+    }
+
+    .heart-lock-wrap.is-unlocked {
+      animation: none;
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 32px rgba(230, 198, 126, 0.55));
+    }
+
+    .shackle {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Campo de fecha */
+    .date-input {
+      background: rgba(255, 250, 238, 0.08);
+      border: 1px solid rgba(230, 198, 126, 0.42);
+      color: #fff6e4;
+      border-radius: 12px;
+      letter-spacing: 0.25em;
+      text-align: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      outline: none;
+    }
+
+    .date-input::placeholder {
+      color: rgba(230, 198, 126, 0.48);
+      letter-spacing: 0.2em;
+    }
+
+    .date-input:focus {
+      background: rgba(255, 250, 238, 0.13);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(230, 198, 126, 0.16);
+    }
+
+    /* Tarjeta de verificación (Etapa 3) */
+    .quiz-card {
+      background: linear-gradient(180deg, rgba(255, 250, 238, 0.07) 0%, rgba(255, 245, 224, 0.03) 100%);
+      border: 1px solid rgba(230, 198, 126, 0.26);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 250, 238, 0.06);
+      border: 1px solid rgba(230, 198, 126, 0.32);
+      color: #f8efdc;
+      border-radius: 14px;
+      padding: 0.95rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .quiz-option:hover {
+      background: rgba(230, 198, 126, 0.14);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .quiz-option.is-wrong {
+      background: rgba(139, 30, 36, 0.28);
+      border-color: rgba(244, 167, 171, 0.65);
+    }
+
+    .quiz-option.is-correct {
+      background: rgba(230, 198, 126, 0.24);
+      border-color: #f3d99d;
+      box-shadow: 0 0 24px rgba(230, 198, 126, 0.28);
+    }
+
+    .option-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 1px solid rgba(230, 198, 126, 0.5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.9rem;
+      color: #f3d99d;
+      flex-shrink: 0;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f2d99b 0%, #d4af5f 55%, #b88f3d 100%);
+      color: #241705;
+      border-radius: 9999px;
+      font-weight: 600;
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 252, 235, 0.65);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+      cursor: pointer;
+    }
+
+    .gold-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.44),
+        0 0 20px rgba(230, 198, 126, 0.28);
+    }
+
+    .gold-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Botón discreto de modo vista previa (abajo a la derecha) */
+    .preview-link {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 40;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: rgba(246, 239, 226, 0.48);
+      background: rgba(12, 15, 29, 0.55);
+      border: 1px solid rgba(230, 198, 126, 0.22);
+      border-radius: 9999px;
+      padding: 0.42rem 0.85rem;
+      backdrop-filter: blur(6px);
+      transition: color 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+    }
+
+    .preview-link:hover {
+      color: rgba(246, 239, 226, 0.95);
+      border-color: rgba(230, 198, 126, 0.6);
+    }
+
+    /* Botón flotante minimalista de música (abajo a la izquierda) */
+    .music-pill {
+      position: fixed;
+      left: 1rem;
+      bottom: 1rem;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.5rem 0.9rem 0.5rem 0.55rem;
+      background: rgba(18, 15, 28, 0.86);
+      border: 1px solid rgba(230, 198, 126, 0.35);
+      border-radius: 9999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f6efe2;
+      max-width: calc(100vw - 2rem);
+    }
+
+    .music-pill.is-visible {
+      display: flex;
+    }
+
+    .music-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1px solid rgba(230, 198, 126, 0.5);
+      background: linear-gradient(135deg, #b9333a 0%, #8b1e24 100%);
+      color: #fff6e4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .music-toggle-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 12px rgba(230, 198, 126, 0.35);
+    }
+
+    /* ======== ETAPA 4: SOBRE VINTAGE 3D CON SELLO ROJO DE CERA ======== */
+    .envelope-scene {
+      position: relative;
+      width: min(92vw, 410px);
+      height: min(62vw, 268px);
+      perspective: 1300px;
+      cursor: pointer;
+      filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.54));
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
+
+    .envelope-scene:hover:not(.is-opening):not(.is-hidden) {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    .envelope-scene.is-hidden {
+      opacity: 0;
+      transform: translateY(28px) scale(0.92);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #d7c5a3 0%, #e9dcc2 100%);
+      border-radius: 10px;
+      border: 1px solid rgba(156, 122, 56, 0.32);
+    }
+
+    .envelope-body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background-image:
+        radial-gradient(rgba(120, 88, 45, 0.055) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 0);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .letter-peek {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 6%;
+      height: 82%;
+      background: linear-gradient(180deg, #fcf7ec 0%, #f1e5cd 100%);
+      border: 1px solid rgba(156, 122, 56, 0.26);
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(45, 30, 15, 0.16);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 1.25rem;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    .envelope-scene.is-opening .letter-peek {
+      transform: translateY(-60%);
+    }
+
+    .peek-line {
+      height: 4px;
+      width: 72%;
+      border-radius: 999px;
+      background: rgba(156, 122, 56, 0.22);
+      margin-top: 0.65rem;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 10px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .fold-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #f1e7d3 0%, #e0cfb1 100%);
+      clip-path: polygon(0 0, 52% 54%, 0 100%);
+    }
+
+    .fold-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #efe4ce 0%, #dfd0b2 100%);
+      clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+    }
+
+    .fold-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #e5d5b7 0%, #f5ecda 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: linear-gradient(180deg, #e2d0b0 0%, #f3e9d6 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.85s cubic-bezier(0.32, 0.08, 0.24, 1);
+      z-index: 4;
+      backface-visibility: hidden;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .envelope-scene.is-opening .envelope-flap {
+      transform: rotateX(178deg);
+      z-index: 1;
+    }
+
+    /* Sello rojo clásico de cera (#8b1e24) */
+    .wax-seal-btn {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      width: 96px;
+      height: 96px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: transform 0.3s ease, opacity 0.4s ease, filter 0.3s ease;
+      filter: drop-shadow(0 8px 14px rgba(32, 6, 8, 0.62));
+    }
+
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      filter: drop-shadow(0 12px 20px rgba(32, 6, 8, 0.72));
+    }
+
+    .wax-seal-btn:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .envelope-scene.is-opening .wax-seal-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.68);
+      pointer-events: none;
+    }
+
+    /* Hoja desplegada de la carta */
+    .letter-wrapper {
+      width: 100%;
+      max-width: 780px;
+      display: none;
+      opacity: 0;
+      transform: translateY(34px) scale(0.98);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-wrapper.is-visible {
+      display: block;
+    }
+
+    .letter-wrapper.is-animated {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .paper-sheet {
+      position: relative;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.7), transparent 40%),
+        radial-gradient(circle at 88% 92%, rgba(214, 193, 152, 0.30), transparent 45%),
+        linear-gradient(180deg, #fcf8ef 0%, var(--cream) 50%, #f1e6d2 100%);
+      border-radius: 14px;
+      border: 1px solid rgba(156, 122, 56, 0.34);
+      box-shadow:
+        0 30px 72px rgba(0, 0, 0, 0.58),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+    }
+
+    .paper-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(120, 90, 50, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.32) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      pointer-events: none;
+    }
+
+    .paper-frame {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(156, 122, 56, 0.22);
+      border-radius: 10px;
+    }
+
+    .ornament-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: #8f6b2d;
+    }
+
+    .ornament-line::before,
+    .ornament-line::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      max-width: 110px;
+      background: linear-gradient(90deg, transparent, rgba(143, 107, 45, 0.5), transparent);
+    }
+
+    .letter-text p {
+      font-family: 'Lora', Georgia, serif;
+      color: var(--ink);
+      font-size: 1.04rem;
+      line-height: 1.9;
+      margin-bottom: 1.4rem;
+      white-space: pre-line;
+      text-align: left;
+    }
+
+    @media (min-width: 640px) {
+      .letter-text p {
+        font-size: 1.11rem;
+        line-height: 1.95;
+        text-align: justify;
+      }
+    }
+
+    .ghost-btn {
+      background: rgba(255, 248, 232, 0.08);
+      border: 1px solid rgba(230, 198, 126, 0.38);
+      color: #f4dfac;
+      border-radius: 9999px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(230, 198, 126, 0.16);
+      border-color: var(--gold);
+    }
+
+    .paper-btn {
+      background: rgba(248, 241, 227, 0.92);
+      border: 1px solid rgba(139, 30, 36, 0.35);
+      color: #6b1d22;
+      border-radius: 9999px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .paper-btn:hover {
+      background: #fffaf0;
+      border-color: var(--wax-red);
+      box-shadow: 0 6px 16px rgba(139, 30, 36, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <!-- Partículas doradas de fondo -->
+  <canvas id="starsCanvas" aria-hidden="true"></canvas>
+
+  <!-- Etiqueta de audio local: coloca el archivo cancion.mp3 en la misma carpeta que este index.html -->
+  <audio id="bg-music" src="./cancion.mp3" preload="auto" loop></audio>
+
+  <main class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 py-10 sm:py-16 pb-24">
+
+    <!-- ==================== ETAPA 1: CONTADOR ==================== -->
+    <section id="stage1" class="stage-panel is-active is-shown max-w-2xl text-center">
+      <p class="uppercase tracking-[0.28em] text-[11px] sm:text-xs text-[#e6c67e]/85 mb-3">
+        Una carta especial para ti
+      </p>
+      <h1 class="font-display text-3xl sm:text-5xl text-[#fbf2df] mb-4 leading-tight">
+        Cuenta regresiva al 2027
+      </h1>
+      <p class="text-sm sm:text-base text-[#efe3c8]/80 max-w-md mx-auto leading-relaxed mb-8 sm:mb-10">
+        Esta carta guarda palabras hechas con cariño y se desbloqueará al llegar el 2027.
+      </p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-xl mb-9">
+        <div class="time-card py-5 px-3">
+          <div id="cdDays" class="font-display text-3xl sm:text-4xl font-semibold text-[#f3d99d] tabular-nums">00</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6d5b2]/75 mt-1.5">Días</div>
+        </div>
+        <div class="time-card py-5 px-3">
+          <div id="cdHours" class="font-display text-3xl sm:text-4xl font-semibold text-[#f3d99d] tabular-nums">00</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6d5b2]/75 mt-1.5">Horas</div>
+        </div>
+        <div class="time-card py-5 px-3">
+          <div id="cdMinutes" class="font-display text-3xl sm:text-4xl font-semibold text-[#f3d99d] tabular-nums">00</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6d5b2]/75 mt-1.5">Minutos</div>
+        </div>
+        <div class="time-card py-5 px-3">
+          <div id="cdSeconds" class="font-display text-3xl sm:text-4xl font-semibold text-[#f3d99d] tabular-nums">00</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6d5b2]/75 mt-1.5">Segundos</div>
+        </div>
+      </div>
+
+      <p id="waitingNote" class="text-xs sm:text-sm text-[#e6c67e]/75 italic">
+        ✦ Aún falta un poquito para poder abrirla ✦
+      </p>
+
+      <div id="readyToEnterWrap" class="hidden mt-4">
+        <button id="enterStage2Btn" type="button" class="gold-btn px-8 py-3.5 text-sm sm:text-base tracking-wide">
+          ¡Feliz 2027! Entrar →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ETAPA 2: CORAZÓN CON CANDADO ==================== -->
+    <section id="stage2" class="stage-panel max-w-md text-center">
+      <div id="heartLockWrap" class="heart-lock-wrap mb-7 select-none" aria-hidden="true">
+        <svg width="164" height="156" viewBox="0 0 164 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="heartGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#c93b42" />
+              <stop offset="48%" stop-color="#8b1e24" />
+              <stop offset="100%" stop-color="#4e0c11" />
+            </radialGradient>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fce8b2" />
+              <stop offset="50%" stop-color="#d4af5f" />
+              <stop offset="100%" stop-color="#9b7329" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M82 146C82 146 18 103 14 55C11 26 33 10 56 14C69 16 77 25 82 34C87 25 95 16 108 14C131 10 153 26 150 55C146 103 82 146 82 146Z"
+            fill="url(#heartGrad)"
+            stroke="rgba(255, 224, 178, 0.25)"
+            stroke-width="2"
+          />
+          <path
+            d="M36 48C37 33 48 25 60 27"
+            stroke="rgba(255, 255, 255, 0.28)"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+          <g class="shackle">
+            <path
+              d="M64 74V61C64 51.0589 72.0589 43 82 43C91.9411 43 100 51.0589 100 61V74"
+              stroke="url(#goldGrad)"
+              stroke-width="7.5"
+              stroke-linecap="round"
+            />
+          </g>
+          <rect
+            x="55"
+            y="72"
+            width="54"
+            height="42"
+            rx="10"
+            fill="url(#goldGrad)"
+            stroke="#5e4212"
+            stroke-width="1.5"
+          />
+          <circle cx="82" cy="90" r="5.5" fill="#3a2408" />
+          <path d="M80 93L79 103H85L84 93H80Z" fill="#3a2408" />
+        </svg>
+      </div>
+
+      <h2 class="font-display text-2xl sm:text-3xl text-[#fbf2df] mb-2">
+        Escribe nuestra fecha (sin año)
+      </h2>
+      <p class="text-xs sm:text-sm text-[#e6d5b2]/75 mb-6">
+        Solo quien conoce este día puede abrir la carta
+      </p>
+
+      <form id="lockForm" class="w-full max-w-xs mx-auto flex flex-col gap-3.5" autocomplete="off">
+        <input
+          id="dateInput"
+          type="text"
+          inputmode="numeric"
+          maxlength="5"
+          placeholder="DD-MM"
+          class="date-input w-full py-3.5 px-4 text-lg font-medium"
+          aria-label="Escribe nuestra fecha en formato DD-MM"
+        />
+        <button type="submit" class="gold-btn w-full py-3.5 text-sm sm:text-base tracking-wide">
+          Desbloquear carta
+        </button>
+      </form>
+
+      <p id="lockFeedback" class="min-h-[1.5rem] mt-4 text-sm text-[#f4a7ab] font-medium" aria-live="polite"></p>
+    </section>
+
+    <!-- ==================== ETAPA 3: PREGUNTA DE VERIFICACIÓN ==================== -->
+    <section id="stage3" class="stage-panel max-w-lg text-center px-1">
+      <div class="quiz-card w-full p-6 sm:p-9">
+        <div class="text-2xl text-[#e6c67e] mb-3" aria-hidden="true">✦</div>
+
+        <h2 class="font-display text-xl sm:text-2xl text-[#fbf2df] leading-snug mb-3">
+          La respuesta anterior era correcta pero aún falta confirmar si eres tu la del destinatario
+        </h2>
+
+        <p class="text-sm sm:text-base text-[#e6d5b2]/85 mb-7 leading-relaxed">
+          Solo la verdadera sabría el nombre de su más fiel compañera
+        </p>
+
+        <div class="flex flex-col gap-3" role="group" aria-label="Opciones de verificación">
+          <button type="button" class="quiz-option" data-answer="a">
+            <span class="option-badge">a</span>
+            <span class="font-medium text-base">Pánfilo</span>
+          </button>
+
+          <button type="button" class="quiz-option" data-answer="b">
+            <span class="option-badge">b</span>
+            <span class="font-medium text-base">Kobe</span>
+          </button>
+
+          <button type="button" class="quiz-option" data-answer="c">
+            <span class="option-badge">c</span>
+            <span class="font-medium text-base">Pelusa</span>
+          </button>
+        </div>
+
+        <p id="quizFeedback" class="min-h-[1.5rem] mt-5 text-sm font-medium text-[#f4a7ab]" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ==================== ETAPA 4: SOBRE CON SELLO ROJO Y CARTA ==================== -->
+    <section id="stage4" class="stage-panel w-full">
+      <div id="envelopeHeader" class="text-center mb-8 px-4 transition-all duration-500">
+        <p class="uppercase tracking-[0.26em] text-[11px] sm:text-xs text-[#e6c67e]/85 mb-2">
+          Un recuerdo de fin de año
+        </p>
+        <h2 class="font-display text-3xl sm:text-4xl text-[#fbf2df]">
+          Para Fátima
+        </h2>
+        <p class="text-xs sm:text-sm text-[#e6d5b2]/75 mt-2">
+          Toca el sello rojo de cera para abrirla
+        </p>
+      </div>
+
+      <div
+        id="envelopeScene"
+        class="envelope-scene"
+        role="button"
+        tabindex="0"
+        aria-label="Abrir sobre con sello rojo de cera"
+      >
+        <div class="envelope-body">
+          <div class="letter-peek" aria-hidden="true">
+            <span class="font-signature text-2xl text-[#8b1e24]">Para Fátima</span>
+            <div class="peek-line"></div>
+            <div class="peek-line w-[58%]"></div>
+            <div class="peek-line w-[66%]"></div>
+          </div>
+
+          <div class="envelope-pocket" aria-hidden="true">
+            <div class="fold-left"></div>
+            <div class="fold-right"></div>
+            <div class="fold-bottom"></div>
+          </div>
+
+          <div class="envelope-flap" aria-hidden="true"></div>
+
+          <!-- Sello rojo clásico de cera (#8b1e24) -->
+          <button id="waxSealBtn" type="button" class="wax-seal-btn" aria-label="Romper sello rojo y abrir carta">
+            <svg viewBox="0 0 110 110" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="waxOuter" cx="34%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#b9333a" />
+                  <stop offset="46%" stop-color="#8b1e24" />
+                  <stop offset="86%" stop-color="#5d1015" />
+                  <stop offset="100%" stop-color="#3f090d" />
+                </radialGradient>
+                <radialGradient id="waxInner" cx="62%" cy="68%" r="65%">
+                  <stop offset="0%" stop-color="#a5282f" />
+                  <stop offset="100%" stop-color="#691318" />
+                </radialGradient>
+              </defs>
+              <path
+                d="M54 6 C65 4, 73 11, 82 14 C92 17, 98 27, 100 37 C103 48, 106 58, 101 69 C96 79, 92 89, 82 95 C72 101, 61 105, 50 103 C38 101, 27 98, 19 89 C11 80, 7 69, 8 56 C9 44, 9 32, 17 23 C25 14, 34 11, 44 8 Z"
+                fill="url(#waxOuter)"
+              />
+              <circle cx="55" cy="55" r="33" fill="url(#waxInner)" stroke="#4a0a0f" stroke-width="2" />
+              <circle cx="55" cy="55" r="29" fill="none" stroke="rgba(255, 198, 188, 0.28)" stroke-width="1" />
+              <path
+                d="M55 68 C55 68 38 56 38 45 C38 39 42.5 35 47.5 36.5 C51 37.5 53.5 40 55 42.5 C56.5 40 59 37.5 62.5 36.5 C67.5 35 72 39 72 45 C72 56 55 68 55 68 Z"
+                fill="#520c10"
+                stroke="rgba(255, 190, 180, 0.22)"
+                stroke-width="1"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Carta completa desplegada -->
+      <article id="letterWrapper" class="letter-wrapper" aria-hidden="true">
+        <div class="flex justify-center mb-4">
+          <button id="closeEnvelopeTop" type="button" class="ghost-btn px-5 py-2 text-xs sm:text-sm">
+            ↺ Volver a cerrar el sobre
+          </button>
+        </div>
+
+        <div class="paper-sheet p-3 sm:p-5">
+          <div class="paper-frame px-6 py-9 sm:px-12 sm:py-14">
+            <header class="text-center mb-8 sm:mb-10">
+              <p class="uppercase tracking-[0.26em] text-[11px] sm:text-xs text-[#8b1e24]/85 mb-2">
+                Año Nuevo 2027
+              </p>
+              <h3 class="font-signature text-5xl sm:text-6xl text-[#4a1a1d] mb-3">
+                Para Fátima
+              </h3>
+              <div class="ornament-line" aria-hidden="true">
+                <span class="text-sm">✦</span>
+              </div>
+            </header>
+
+            <!-- TEXTO EXACTO SIN NINGUNA MODIFICACIÓN -->
+            <section class="letter-text">
+              <p>Por primera vez estoy haciendo una carta justo para año nuevo, puedo sentir la nostalgia ya incluso de este año que dejamos atrás y el nuevo que viene. Fuiste parte de todo mi 2026 y te agradezco mucho por haberme prestado un año más de tu vida y de tu tiempo, recuerdo mucho que te conocí en el 2024 yo tenía todavía 15 y aunque para ti sea un dato inútil y poco interesante para mí toma mucho significado, hay personas a las que le importa cuanto tiempo hemos pasado con alguien; nos ayuda a apreciar.</p>
+
+              <p>Fuiste mi compañía durante muchos de mis mejores momentos que tuve este año, yo al menos espero haber cumplido un poco igual para ti. Eso creeme que lo llevaré siempre como recuerdo de este año incluso después del último minuto que le quede, a mí me enseñaron que no se muerde a la mano que te dió de comer y por ello tanto tu y tú familia sus deseos de mi parte serán casi órdenes por si amabilidad y su recibimiento siempre acogedor, siempre estaré en deuda con ustedes.</p>
+
+              <p>Tal vez no fue el año que esperabas, claro que hubo momentos difíciles y siento mucho eso, pero creo que deberías de sacar lo mejor de este año lo cual también hubo y que creo que poco recuerdas. Gracias por las risas, los recuerdos, las caricias, las tristezas, los enojos y hasta las peleas; estás últimas tal vez hubo demasiadas más de las que yo hubiera deseado.
+Siento haberte haberte amarrado a muchos sueños y esperanzas que nunca estuvimos de acuerdo en compartir, solo eran mías, creo que ninguno de los dos estuvimos ni bien ni mal en lo que pensábamos individualmente, simplemente teníamos nuestros propios ideales basados en experiencias pasadas.</p>
+
+              <p>Gracias por el mucho o poco tiempo que me dedicaste este año, me gustaría como última petición que al menos recordarás que si hubo alguien que siempre trato de quererte y apoyarte, fui yo, al menos así me gustaría ser recordado este año aunque muchas veces no lo cumplí o tal vez no como tú querías.
+Compartimos alegrías y lágrimas probablemente, como por ejemplo a mí me dolió tanto que no quedarás que si llegué a llorar en plena plaza porque quería compartir tu dolor, lo sentí tan personal como si me estuviera pasando a mi. Muchas otra probablemente las hicimos individualmente escondidos en nuestro propio ego y orgullo pero eso no quita el dolor.</p>
+
+              <p>Me enseñaste muchas cosas este año, algunas las aprendí de forma cariñosa y otras con dolor, pero así es aprender; no es un camino que sea tan pacífico pero tampoco tan caótico. Espero haberte enseñado algo también a ti.
+Para este nuevo año te deseo el mejor año que puedas experimentar, que tus sueños incluso los que creas más imposibles de lograr se cumplan con tu esfuerzo y dedicación que yo sé que claramente tienes, nunca olvides tus cualidades que te caracterizan y te dan vida en la mujer increíble que eres.</p>
+
+              <p>Ahora no entiendes como es que una persona puede ser tan importante para alguien como tu para mí este año, pero algún día verás que todo lo que hize por ti este año tenían nombre y apellido. Tu siempre estarás en las cosas que se que te gustaban y que al mirarlas se que tú presencia estára ahí, como que me hayas prestado esos dos ojos que siempre te recordé que me gustaban por su color café incomparable, así como tú podrías recordarme con el chocolate o algo así.</p>
+
+              <p>Creo que de las cosas más bonitas fue que creamos una familia de peluches la cual creamos con amor cuando nos los dimos y me gustaría que siempre se conservará así.
+Te deseo un próspero año nuevo, que tus caminos se abran, tus sueños crezcan y tús metas las alcanzes. No estaré para darte el último abrazo del año pero desde aquí te envío un abrazo con mucho cariño, esperando que esté 2027 sea tu año mi querida Fátima, Loki, Lara Jean, pintora, odontóloga y mi Wanda...</p>
+            </section>
+
+            <!-- Cita y firma -->
+            <footer class="mt-10 sm:mt-12">
+              <div class="ornament-line mb-6" aria-hidden="true">
+                <span class="text-sm">✦</span>
+              </div>
+
+              <p class="font-display italic text-lg sm:text-xl text-center text-[#6e5020] mb-8">
+                Números 6, 24-26
+              </p>
+
+              <p class="font-signature text-4xl sm:text-5xl text-[#7a1b20] text-center sm:text-right pr-0 sm:pr-4 mb-9">
+                Con amor, Daniel
+              </p>
+
+              <div class="flex justify-center">
+                <button id="closeEnvelopeBottom" type="button" class="paper-btn px-6 py-2.5 text-sm">
+                  ↺ Volver a cerrar el sobre
+                </button>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Botón flotante minimalista de música (aparece al llegar a la Etapa 4) -->
+  <div id="musicPill" class="music-pill" role="region" aria-label="Control de música">
+    <button id="musicToggleBtn" type="button" class="music-toggle-btn" aria-label="Reproducir o pausar música">
+      ▶
+    </button>
+    <div class="leading-tight pr-1">
+      <div class="text-[11px] font-medium text-[#f6efe2] truncate max-w-[190px] sm:max-w-[240px]">
+        Beginning Middle End — Leah Nobel
+      </div>
+      <div id="musicStatus" class="text-[10px] text-[#e6c67e]/85">
+        Pulsa play para escuchar
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlace discreto para probar las etapas hoy mismo -->
+  <button id="previewModeBtn" type="button" class="preview-link" aria-label="Modo vista previa">
+    Modo vista previa
+  </button>
+
+  <script>
+    (function () {
+      // Referencias de etapas
+      const stage1 = document.getElementById('stage1');
+      const stage2 = document.getElementById('stage2');
+      const stage3 = document.getElementById('stage3');
+      const stage4 = document.getElementById('stage4');
+
+      // Referencias Etapa 1
+      const targetTime = new Date('2027-01-01T00:00:00').getTime();
+      const cdDays = document.getElementById('cdDays');
+      const cdHours = document.getElementById('cdHours');
+      const cdMinutes = document.getElementById('cdMinutes');
+      const cdSeconds = document.getElementById('cdSeconds');
+      const waitingNote = document.getElementById('waitingNote');
+      const readyToEnterWrap = document.getElementById('readyToEnterWrap');
+      const enterStage2Btn = document.getElementById('enterStage2Btn');
+      const previewModeBtn = document.getElementById('previewModeBtn');
+
+      // Referencias Etapa 2
+      const heartLockWrap = document.getElementById('heartLockWrap');
+      const lockForm = document.getElementById('lockForm');
+      const dateInput = document.getElementById('dateInput');
+      const lockFeedback = document.getElementById('lockFeedback');
+
+      // Referencias Etapa 3
+      const quizOptions = document.querySelectorAll('.quiz-option');
+      const quizFeedback = document.getElementById('quizFeedback');
+
+      // Referencias Etapa 4
+      const envelopeHeader = document.getElementById('envelopeHeader');
+      const envelopeScene = document.getElementById('envelopeScene');
+      const waxSealBtn = document.getElementById('waxSealBtn');
+      const letterWrapper = document.getElementById('letterWrapper');
+      const closeEnvelopeTop = document.getElementById('closeEnvelopeTop');
+      const closeEnvelopeBottom = document.getElementById('closeEnvelopeBottom');
+
+      // Referencias de música
+      const audio = document.getElementById('bg-music');
+      const musicPill = document.getElementById('musicPill');
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicStatus = document.getElementById('musicStatus');
+
+      let currentStage = 1;
+      let countdownTimer = null;
+      let isEnvelopeOpen = false;
+      let isEnvelopeAnimating = false;
+      let audioMissing = false;
+
+      // Manejo de errores si no se encuentra ./cancion.mp3
+      audio.addEventListener('error', () => {
+        audioMissing = true;
+        musicToggleBtn.textContent = '!';
+        musicStatus.textContent = 'No se encontró ./cancion.mp3';
+      });
+
+      audio.addEventListener('playing', () => {
+        audioMissing = false;
+        musicToggleBtn.textContent = '❚❚';
+        musicStatus.textContent = 'Reproduciendo';
+      });
+
+      audio.addEventListener('pause', () => {
+        if (!audioMissing) {
+          musicToggleBtn.textContent = '▶';
+          musicStatus.textContent = 'En pausa';
+        }
+      });
+
+      // Intentar reproducir la música (disparado al elegir "c) Pelusa")
+      function tryPlayMusic() {
+        musicPill.classList.add('is-visible');
+        if (!audio) return;
+
+        audio.play().then(() => {
+          audioMissing = false;
+          musicToggleBtn.textContent = '❚❚';
+          musicStatus.textContent = 'Reproduciendo';
+        }).catch(() => {
+          musicToggleBtn.textContent = '▶';
+          musicStatus.textContent = audioMissing
+            ? 'No se encontró ./cancion.mp3'
+            : 'Pulsa play (o verifica ./cancion.mp3)';
+        });
+      }
+
+      // Botón flotante para pausar/reanudar
+      musicToggleBtn.addEventListener('click', () => {
+        if (!audio) return;
+        if (audio.paused) {
+          audio.play().then(() => {
+            audioMissing = false;
+            musicToggleBtn.textContent = '❚❚';
+            musicStatus.textContent = 'Reproduciendo';
+          }).catch(() => {
+            musicToggleBtn.textContent = '!';
+            musicStatus.textContent = 'Falta ./cancion.mp3 en la carpeta';
+          });
+        } else {
+          audio.pause();
+        }
+      });
+
+      // Transición entre etapas
+      function goToStage(fromEl, toEl, nextNum) {
+        if (currentStage === nextNum) return;
+        currentStage = nextNum;
+
+        fromEl.classList.remove('is-shown');
+        setTimeout(() => {
+          fromEl.classList.remove('is-active');
+          toEl.classList.add('is-active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              toEl.classList.add('is-shown');
+              if (nextNum === 2) {
+                dateInput.focus();
+              }
+            });
+          });
+        }, 420);
+      }
+
+      // ---- ETAPA 1: CONTADOR ----
+      function pad(n) {
+        return String(Math.max(0, n)).padStart(2, '0');
+      }
+
+      function updateCountdown() {
+        const diff = targetTime - Date.now();
+        if (diff <= 0) {
+          cdDays.textContent = '00';
+          cdHours.textContent = '00';
+          cdMinutes.textContent = '00';
+          cdSeconds.textContent = '00';
+          waitingNote.classList.add('hidden');
+          readyToEnterWrap.classList.remove('hidden');
+          if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+          }
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = pad(days);
+        cdHours.textContent = pad(hours);
+        cdMinutes.textContent = pad(minutes);
+        cdSeconds.textContent = pad(seconds);
+      }
+
+      enterStage2Btn.addEventListener('click', () => {
+        goToStage(stage1, stage2, 2);
+      });
+
+      // Modo vista previa discreto para probar todo antes de medianoche
+      previewModeBtn.addEventListener('click', () => {
+        if (currentStage === 1) {
+          goToStage(stage1, stage2, 2);
+          previewModeBtn.textContent = 'Saltar a la pregunta';
+        } else if (currentStage === 2) {
+          goToStage(stage2, stage3, 3);
+          previewModeBtn.textContent = 'Saltar al sobre';
+        } else if (currentStage === 3) {
+          tryPlayMusic();
+          goToStage(stage3, stage4, 4);
+          previewModeBtn.style.display = 'none';
+        }
+      });
+
+      // ---- ETAPA 2: CANDADO (contraseña exacta: 13-10) ----
+      lockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const value = dateInput.value.replace(/\s+/g, '');
+
+        if (value === '13-10') {
+          lockFeedback.style.color = '#e6c67e';
+          lockFeedback.textContent = '¡Correcto! Pasando a la siguiente pregunta...';
+          heartLockWrap.classList.add('is-unlocked');
+          previewModeBtn.textContent = 'Saltar al sobre';
+
+          setTimeout(() => {
+            goToStage(stage2, stage3, 3);
+          }, 850);
+        } else {
+          lockFeedback.style.color = '#f4a7ab';
+          lockFeedback.textContent = 'Fecha incorrecta, intenta de nuevo';
+          heartLockWrap.classList.remove('is-shaking');
+          void heartLockWrap.offsetWidth;
+          heartLockWrap.classList.add('is-shaking');
+          dateInput.select();
+        }
+      });
+
+      // ---- ETAPA 3: VERIFICACIÓN (correcta: c) Pelusa) ----
+      quizOptions.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const answer = btn.getAttribute('data-answer');
+
+          if (answer === 'c') {
+            btn.classList.remove('is-wrong');
+            btn.classList.add('is-correct');
+            quizFeedback.style.color = '#e6c67e';
+            quizFeedback.textContent = '¡Sí eres tú! Abriendo tu sorpresa...';
+            previewModeBtn.style.display = 'none';
+
+            // Dispara inmediatamente la reproducción de ./cancion.mp3
+            tryPlayMusic();
+
+            setTimeout(() => {
+              goToStage(stage3, stage4, 4);
+            }, 650);
+          } else {
+            btn.classList.remove('is-shaking');
+            void btn.offsetWidth;
+            btn.classList.add('is-wrong', 'is-shaking');
+            quizFeedback.style.color = '#f4a7ab';
+            quizFeedback.textContent = 'Intenta de nuevo';
+          }
+        });
+      });
+
+      // ---- ETAPA 4: SOBRE Y CARTA ----
+      function openEnvelope() {
+        if (isEnvelopeAnimating || isEnvelopeOpen) return;
+        isEnvelopeAnimating = true;
+        isEnvelopeOpen = true;
+
+        envelopeScene.classList.add('is-opening');
+
+        setTimeout(() => {
+          envelopeHeader.style.opacity = '0';
+          envelopeHeader.style.transform = 'translateY(-12px)';
+          envelopeHeader.style.display = 'none';
+          envelopeScene.classList.add('is-hidden');
+
+          letterWrapper.classList.add('is-visible');
+          letterWrapper.setAttribute('aria-hidden', 'false');
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              letterWrapper.classList.add('is-animated');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              isEnvelopeAnimating = false;
+            });
+          });
+        }, 950);
+      }
+
+      function closeEnvelope() {
+        if (isEnvelopeAnimating || !isEnvelopeOpen) return;
+        isEnvelopeAnimating = true;
+        isEnvelopeOpen = false;
+
+        letterWrapper.classList.remove('is-animated');
+        letterWrapper.setAttribute('aria-hidden', 'true');
+
+        setTimeout(() => {
+          letterWrapper.classList.remove('is-visible');
+          envelopeHeader.style.display = 'block';
+          envelopeScene.classList.remove('is-hidden');
+
+          requestAnimationFrame(() => {
+            envelopeHeader.style.opacity = '1';
+            envelopeHeader.style.transform = 'translateY(0)';
+            setTimeout(() => {
+              envelopeScene.classList.remove('is-opening');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              isEnvelopeAnimating = false;
+            }, 80);
+          });
+        }, 550);
+      }
+
+      waxSealBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openEnvelope();
+      });
+
+      envelopeScene.addEventListener('click', openEnvelope);
+      envelopeScene.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      closeEnvelopeTop.addEventListener('click', closeEnvelope);
+      closeEnvelopeBottom.addEventListener('click', closeEnvelope);
+
+      // ---- PARTÍCULAS DORADAS ----
+      const canvas = document.getElementById('starsCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0;
+      let h = 0;
+      let stars = [];
+
+      function initStars() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(60, Math.max(26, Math.floor((w * h) / 26000)));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.4,
+          a: Math.random() * 0.55 + 0.15,
+          vy: -(Math.random() * 0.14 + 0.04),
+          p: Math.random() * Math.PI * 2,
+          s: Math.random() * 0.014 + 0.005
+        }));
+      }
+
+      function renderStars() {
+        ctx.clearRect(0, 0, w, h);
+        for (const st of stars) {
+          st.y += st.vy;
+          st.p += st.s;
+          if (st.y < -8) {
+            st.y = h + 8;
+            st.x = Math.random() * w;
+          }
+          const alpha = st.a * (0.58 + 0.42 * Math.sin(st.p));
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(235, 206, 138, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(renderStars);
+      }
+
+      window.addEventListener('resize', initStars);
+      window.addEventListener('load', () => {
+        updateCountdown();
+        countdownTimer = setInterval(updateCountdown, 1000);
+        initStars();
+        renderStars();
+      });
+    })();
+  </script>
+</body>
+</html>
